@@ -12,6 +12,8 @@ const pool = new Pool({
   max: 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000,
+  // 确保使用 UTF-8 编码
+  client_encoding: 'UTF8',
 })
 
 // 创建适配器

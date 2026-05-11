@@ -47,6 +47,7 @@ export interface JobApplication {
   salaryRange?: string
   location?: string
   jdLink?: string
+  tags?: string[]
   resumeVersionId?: string
   notes?: string
 }

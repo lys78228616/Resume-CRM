@@ -22,6 +22,7 @@ model JobApplication {
   salaryRange  String?
   location     String?
   jdLink       String?
+  tags         String[] @default([])
   notes        String?  @db.Text
 
   // Relations

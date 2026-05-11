@@ -57,9 +57,21 @@ export const createJob = async (req: Request, res: Response) => {
 export const updateJob = async (req: Request, res: Response) => {
   try {
     const { id } = req.params
+
+    // 过滤掉不能更新的字段（关系字段和自动生成的字段）
+    const {
+      id: _id,
+      resumeVersion,
+      interviews,
+      calendarEvents,
+      appliedAt,
+      createdAt,
+      ...updateData
+    } = req.body
+
     const job = await prisma.jobApplication.update({
       where: { id },
-      data: req.body,
+      data: updateData,
       include: {
         resumeVersion: true,
       },
