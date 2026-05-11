@@ -1,0 +1,158 @@
+// Prisma Schema for Resume Trail (履迹)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 岗位投递记录
+model JobApplication {
+  id           String   @id @default(uuid())
+  companyName  String
+  companyLogo  String?
+  position     String
+  status       JobStatus @default(TO_APPLY)
+  channel      JobChannel
+  priority     Priority?
+  appliedAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  salaryRange  String?
+  location     String?
+  jdLink       String?
+  notes        String?  @db.Text
+
+  // Relations
+  resumeVersionId String?
+  resumeVersion   ResumeVersion? @relation(fields: [resumeVersionId], references: [id])
+  interviews      Interview[]
+  calendarEvents  CalendarEvent[]
+
+  @@map("job_applications")
+}
+
+// 简历版本
+model ResumeVersion {
+  id          String   @id @default(uuid())
+  name        String
+  filename    String
+  fileUrl     String
+  filePath    String
+  fileSize    Int
+  tags        String[]
+  usageCount  Int      @default(0)
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  jobApplications JobApplication[]
+
+  @@map("resume_versions")
+}
+
+// 面试记录
+model Interview {
+  id                 String   @id @default(uuid())
+  jobApplicationId   String
+  round              InterviewRound
+  interviewDate      DateTime
+  interviewType      InterviewType
+  interviewers       String[]
+  location           String?
+  meetingLink        String?
+  questions          String[] @default([])
+  techRating         Int?
+  communicationRating Int?
+  overallRating      Int?
+  weaknesses         String[] @default([])
+  improvementPlan    String[] @default([])
+  notes              String?  @db.Text
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  // Relations
+  jobApplication JobApplication @relation(fields: [jobApplicationId], references: [id], onDelete: Cascade)
+  calendarEvents CalendarEvent[]
+
+  @@map("interviews")
+}
+
+// 日历事件
+model CalendarEvent {
+  id              String   @id @default(uuid())
+  title           String
+  type            EventType
+  startDate       DateTime
+  endDate         DateTime?
+  allDay          Boolean  @default(false)
+  location        String?
+  meetingLink     String?
+  reminderMinutes Int?
+  notes           String?  @db.Text
+  completed       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  jobApplicationId String?
+  jobApplication   JobApplication? @relation(fields: [jobApplicationId], references: [id], onDelete: Cascade)
+  interviewId      String?
+  interview        Interview? @relation(fields: [interviewId], references: [id], onDelete: SetNull)
+
+  @@map("calendar_events")
+}
+
+// Enums
+enum JobStatus {
+  TO_APPLY
+  APPLIED
+  RESUME_REVIEW
+  ONLINE_ASSESSMENT
+  FIRST_INTERVIEW
+  SECOND_INTERVIEW
+  FINAL_INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+
+enum JobChannel {
+  OFFICIAL
+  BOSS
+  ZHIPIN
+  LAGOU
+  LIEPIN
+  REFERRAL
+  LINKEDIN
+  OTHER
+}
+
+enum Priority {
+  P0
+  P1
+  P2
+  P3
+}
+
+enum InterviewRound {
+  FIRST
+  SECOND
+  FINAL
+  HR
+}
+
+enum InterviewType {
+  ONSITE
+  VIDEO
+  PHONE
+}
+
+enum EventType {
+  INTERVIEW
+  ASSESSMENT
+  DEADLINE
+  OTHER
+}
